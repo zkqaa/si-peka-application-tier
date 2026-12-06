@@ -5,6 +5,10 @@ use Dotenv\Dotenv;
 use App\Core\Router;
 use App\Core\Response;
 use App\Controller\AuthController;
+use App\Controller\MetodePembayaranController;
+use App\Controller\KategoriKasController;
+use App\Controller\ValidasiPembayaranController;
+use App\Controller\KasTransaksiController;
 
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
 $dotenv->safeLoad();
@@ -20,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 $router = new Router();
 
-// Endpoint kesehatan server (wajib untuk bukti Tahap 5)
+// Health check
 $router->add('GET', '/api/ping', function () {
     Response::json(true, 'SI-PEKA Application Tier Aktif', [
         'service'   => 'si-peka-application-tier',
@@ -28,8 +32,33 @@ $router->add('GET', '/api/ping', function () {
     ]);
 });
 
-// Endpoint Login
-$authController = new AuthController();
-$router->add('POST', '/api/auth/login', [$authController, 'login']);
+// Auth
+$auth = new AuthController();
+$router->add('POST', '/api/auth/login', [$auth, 'login']);
+
+// Modul Transaksi & Kas (PIC: Azka)
+$metode = new MetodePembayaranController();
+$router->add('GET',    '/api/metode-pembayaran',      [$metode, 'index']);
+$router->add('POST',   '/api/metode-pembayaran',      [$metode, 'store']);
+$router->add('PUT',    '/api/metode-pembayaran/{id}', [$metode, 'update']);
+$router->add('DELETE', '/api/metode-pembayaran/{id}', [$metode, 'destroy']);
+
+$kategori = new KategoriKasController();
+$router->add('GET',    '/api/kategori-kas',      [$kategori, 'index']);
+$router->add('POST',   '/api/kategori-kas',      [$kategori, 'store']);
+$router->add('PUT',    '/api/kategori-kas/{id}', [$kategori, 'update']);
+$router->add('DELETE', '/api/kategori-kas/{id}', [$kategori, 'destroy']);
+
+$validasi = new ValidasiPembayaranController();
+$router->add('GET',    '/api/validasi-pembayaran',      [$validasi, 'index']);
+$router->add('POST',   '/api/validasi-pembayaran',      [$validasi, 'store']);
+$router->add('PUT',    '/api/validasi-pembayaran/{id}', [$validasi, 'update']);
+$router->add('DELETE', '/api/validasi-pembayaran/{id}', [$validasi, 'destroy']);
+
+$kas = new KasTransaksiController();
+$router->add('GET',    '/api/kas',      [$kas, 'index']);
+$router->add('POST',   '/api/kas',      [$kas, 'store']);
+$router->add('PUT',    '/api/kas/{id}', [$kas, 'update']);
+$router->add('DELETE', '/api/kas/{id}', [$kas, 'destroy']);
 
 $router->dispatch($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
