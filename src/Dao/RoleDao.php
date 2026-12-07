@@ -1,0 +1,26 @@
+<?php
+namespace App\Dao;
+
+class RoleDao extends BaseDao {
+    protected string $table = 'role';
+
+    public function insert(array $data): int {
+        $sql = "INSERT INTO role (nama_role, akses_kas) VALUES (:nama_role, :akses_kas)";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':nama_role' => $data['nama_role'],
+            ':akses_kas' => isset($data['akses_kas']) ? (int) (bool) $data['akses_kas'] : 0
+        ]);
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function update(int $id, array $data): bool {
+        $sql = "UPDATE role SET nama_role = :nama_role, akses_kas = :akses_kas WHERE id = :id";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            ':id'        => $id,
+            ':nama_role' => $data['nama_role'],
+            ':akses_kas' => isset($data['akses_kas']) ? (int) (bool) $data['akses_kas'] : 0
+        ]);
+    }
+}
