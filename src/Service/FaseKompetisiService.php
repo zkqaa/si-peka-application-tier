@@ -8,8 +8,14 @@ class FaseKompetisiService extends BaseService {
         $this->dao = new FaseKompetisiDao();
     }
 
-    public function getAll(): array {
-        return $this->dao->findAllDetailed();
+    public function getAll(
+        int $limit = 100,
+        int $offset = 0,
+        ?int $idTurnamen = null,
+        ?string $tipeFase = null,
+        ?string $status = null
+    ): array {
+        return $this->dao->findAllDetailed($limit, $offset, $idTurnamen, $tipeFase, $status);
     }
 
     public function create(array $data): int {
@@ -19,10 +25,12 @@ class FaseKompetisiService extends BaseService {
     }
 
     public function update(int $id, array $data): bool {
-        if (!$this->dao->findById($id)) {
+        $existing = $this->dao->findById($id);
+        if (!$existing) {
             return false;
         }
-        $ok = $this->dao->update($id, $data);
+        $merged = array_merge($existing, $data);
+        $ok = $this->dao->update($id, $merged);
         if ($ok) {
             $this->broadcastRealtime('FASE_UPDATED', ['action' => 'UPDATE', 'id' => $id]);
         }

@@ -3,17 +3,20 @@ namespace App\Core;
 
 class Auth {
     private static function getSecret(): string {
-        return (string) ($_ENV['JWT_SECRET'] ?? $_ENV['APP_KEY'] ?? 'sipeka-secret-key-2026');
+        return (string) ($_ENV['JWT_SECRET'] ?? $_ENV['APP_SECRET'] ?? $_ENV['APP_KEY'] ?? 'sipeka-secret-key-2026');
     }
 
     public static function generateToken(array $user): string {
+        $idUser = (int) ($user['id'] ?? $user['id_user'] ?? 0);
         $header = self::base64UrlEncode(json_encode(['alg' => 'HS256', 'typ' => 'JWT']));
         $payload = self::base64UrlEncode(json_encode([
-            'sub'       => (int) ($user['id'] ?? 0),
+            'sub'       => $idUser,
+            'id_user'   => $idUser,
             'username'  => (string) ($user['username'] ?? ''),
             'nama_role' => (string) ($user['nama_role'] ?? ''),
             'akses_kas' => (bool) ($user['akses_kas'] ?? false),
             'iat'       => time(),
+            'exp'       => time() + 86400,
         ]));
         $signature = self::base64UrlEncode(
             hash_hmac('sha256', "{$header}.{$payload}", self::getSecret(), true)
@@ -21,23 +24,49 @@ class Auth {
         return "{$header}.{$payload}.{$signature}";
     }
 
+    public static function issueToken(array $user): string {
+        return self::generateToken($user);
+    }
+
     public static function parseToken(?string $token): ?array {
         if ($token === null || trim($token) === '') {
             return null;
         }
         $parts = explode('.', trim($token));
-        if (count($parts) !== 3) {
-            return null;
+        if (count($parts) === 3) {
+            [$header, $payload, $signature] = $parts;
+            $expected = self::base64UrlEncode(
+                hash_hmac('sha256', "{$header}.{$payload}", self::getSecret(), true)
+            );
+            if (!hash_equals($expected, $signature)) {
+                return null;
+            }
+            $decoded = json_decode(self::base64UrlDecode($payload), true);
+            if (!is_array($decoded)) {
+                return null;
+            }
+            if (isset($decoded['exp']) && (int) $decoded['exp'] < time()) {
+                return null;
+            }
+            return $decoded;
         }
-        [$header, $payload, $signature] = $parts;
-        $expected = self::base64UrlEncode(
-            hash_hmac('sha256', "{$header}.{$payload}", self::getSecret(), true)
-        );
-        if (!hash_equals($expected, $signature)) {
-            return null;
+        if (count($parts) === 2) {
+            [$b64, $sig] = $parts;
+            $expected = hash_hmac('sha256', $b64, self::getSecret());
+            if (!hash_equals($expected, $sig)) {
+                return null;
+            }
+            $decoded = json_decode(self::base64UrlDecode($b64), true);
+            if (!is_array($decoded) || (isset($decoded['exp']) && (int) $decoded['exp'] < time())) {
+                return null;
+            }
+            return $decoded;
         }
-        $decoded = json_decode(self::base64UrlDecode($payload), true);
-        return is_array($decoded) ? $decoded : null;
+        return null;
+    }
+
+    public static function decodeBearerToken(): ?array {
+        return self::parseToken(self::getBearerToken());
     }
 
     public static function getBearerToken(): ?string {

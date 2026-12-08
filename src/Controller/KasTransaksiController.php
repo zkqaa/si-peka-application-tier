@@ -49,6 +49,12 @@ class KasTransaksiController {
         try {
             Auth::requireKasAccess();
             $data = Request::json();
+            if (empty($data['id_user'])) {
+                $claims = Auth::decodeBearerToken();
+                if (!empty($claims['id_user'])) {
+                    $data['id_user'] = (int) $claims['id_user'];
+                }
+            }
             if (
                 empty($data['no_transaksi']) ||
                 empty($data['tanggal']) ||

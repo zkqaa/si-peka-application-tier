@@ -79,8 +79,35 @@ class ValidasiPembayaranDao extends BaseDao {
         ]);
     }
 
-    public function setTimStatusBayar(int $idTim, string $statusBayar): bool {
-        $stmt = $this->db->prepare("UPDATE tim SET status_bayar = :status WHERE id = :id_tim");
-        return $stmt->execute([':status' => $statusBayar, ':id_tim' => $idTim]);
+    public function setTimStatusBayar(int $idTim, string $statusBayar, int $active = 1): bool {
+        $stmt = $this->db->prepare("UPDATE tim SET status_bayar = :status, active = :active WHERE id = :id_tim");
+        return $stmt->execute([
+            ':status' => $statusBayar,
+            ':active' => $active,
+            ':id_tim' => $idTim
+        ]);
+    }
+
+    public function findTimLabel(int $idTim): string {
+        $stmt = $this->db->prepare(
+            "SELECT t.nama_tim, cg.singkatan FROM tim t LEFT JOIN cabang_game cg ON t.id_game = cg.id WHERE t.id = :id LIMIT 1"
+        );
+        $stmt->execute([':id' => $idTim]);
+        $row = $stmt->fetch();
+        return $row ? "{$row['nama_tim']} ({$row['singkatan']})" : "Tim #{$idTim}";
+    }
+
+    public function existsKasForValidasi(int $idValidasi): bool {
+        $stmt = $this->db->prepare("SELECT 1 FROM kas_transaksi WHERE id_validasi = :id LIMIT 1");
+        $stmt->execute([':id' => $idValidasi]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function findKategoriRegistrasiId(): int {
+        $stmt = $this->db->query(
+            "SELECT id FROM kategori_kas WHERE jenis = 'MASUK' AND nama_kategori LIKE '%Registrasi%' ORDER BY id ASC LIMIT 1"
+        );
+        $id = $stmt->fetchColumn();
+        return $id ? (int) $id : 1;
     }
 }

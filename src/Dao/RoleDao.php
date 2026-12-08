@@ -4,6 +4,23 @@ namespace App\Dao;
 class RoleDao extends BaseDao {
     protected string $table = 'role';
 
+    public function findAll(): array {
+        $sql = "SELECT id AS id_role, id, nama_role, akses_kas
+                FROM role
+                ORDER BY id ASC";
+        return $this->db->query($sql)->fetchAll();
+    }
+
+    public function findById(int $id): ?array {
+        $sql = "SELECT id AS id_role, id, nama_role, akses_kas
+                FROM role
+                WHERE id = :id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public function insert(array $data): int {
         $sql = "INSERT INTO role (nama_role, akses_kas) VALUES (:nama_role, :akses_kas)";
         $stmt = $this->db->prepare($sql);

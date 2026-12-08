@@ -5,7 +5,8 @@ class MetodePembayaranDao extends BaseDao {
     protected string $table = 'metode_pembayaran';
 
     public function insert(array $data): int {
-        $sql = "INSERT INTO metode_pembayaran (keterangan, beban_persen) VALUES (:keterangan, :beban_persen)";
+        $sql = "INSERT INTO metode_pembayaran (keterangan, beban_persen)
+                VALUES (:keterangan, :beban_persen)";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([
             ':keterangan'   => $data['keterangan'],
@@ -15,7 +16,9 @@ class MetodePembayaranDao extends BaseDao {
     }
 
     public function update(int $id, array $data): bool {
-        $sql = "UPDATE metode_pembayaran SET keterangan = :keterangan, beban_persen = :beban_persen WHERE id = :id";
+        $sql = "UPDATE metode_pembayaran
+                SET keterangan = :keterangan, beban_persen = :beban_persen
+                WHERE id = :id";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
             ':id'           => $id,

@@ -1,11 +1,18 @@
 <?php
 namespace App\Service;
 
+use App\Dao\KlasemenDao;
+use App\Dao\PertandinganDao;
 use App\Dao\ReportDao;
 
 class ReportService extends BaseService {
+    private KlasemenDao $klasemenDao;
+    private PertandinganDao $pertandinganDao;
+
     public function __construct() {
         $this->dao = new ReportDao();
+        $this->klasemenDao = new KlasemenDao();
+        $this->pertandinganDao = new PertandinganDao();
     }
 
     public function getArusKas(
@@ -35,6 +42,8 @@ class ReportService extends BaseService {
             'ringkasan'       => $this->dao->getKompetisiSummary(),
             'turnamen'        => $this->dao->getTurnamenStats(),
             'per_cabang_game' => $this->dao->getCabangGameStats(),
+            'klasemen'        => $this->klasemenDao->findAllDetailed(500, 0),
+            'pertandingan'    => $this->pertandinganDao->findAllDetailed(500, 0),
         ];
     }
 }

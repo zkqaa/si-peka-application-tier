@@ -17,7 +17,8 @@ class AuthController {
         }
 
         $db = Database::getConnection();
-        $sql = "SELECT u.id, u.username, u.password, u.nama, u.active, r.nama_role, r.akses_kas
+        $sql = "SELECT u.id, u.id_role, u.username, u.password, u.nama, u.active,
+                       r.nama_role, r.akses_kas
                 FROM user u
                 JOIN role r ON u.id_role = r.id
                 WHERE u.username = :username
@@ -35,10 +36,13 @@ class AuthController {
         }
 
         unset($user['password']);
-        $user['id']        = (int) $user['id'];
-        $user['active']    = (bool) $user['active'];
-        $user['akses_kas'] = (bool) $user['akses_kas'];
-        $user['token']     = Auth::generateToken($user);
+        $user['id']           = (int) $user['id'];
+        $user['id_user']      = $user['id'];
+        $user['id_role']      = (int) $user['id_role'];
+        $user['nama_lengkap'] = $user['nama'];
+        $user['active']       = (bool) $user['active'];
+        $user['akses_kas']    = (bool) $user['akses_kas'];
+        $user['token']        = Auth::generateToken($user);
 
         Response::json(true, 'Login berhasil', $user);
     }

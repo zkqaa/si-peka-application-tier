@@ -8,17 +8,25 @@ class UserService extends BaseService {
         $this->dao = new UserDao();
     }
 
+    public function getAll(?string $keyword = null): array {
+        return $this->dao->findAllDetailed($keyword);
+    }
+
     public function create(array $data): int {
-        $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
         return $this->dao->insert($data);
     }
 
     public function update(int $id, array $data): bool {
-        if (isset($data['password']) && trim($data['password']) !== '') {
-            $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
-        } else {
-            unset($data['password']);
+        if (!$this->dao->findById($id)) {
+            return false;
         }
         return $this->dao->update($id, $data);
+    }
+
+    public function delete(int $id): bool {
+        if (!$this->dao->findById($id)) {
+            return false;
+        }
+        return $this->dao->delete($id);
     }
 }

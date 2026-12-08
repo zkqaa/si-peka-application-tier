@@ -26,8 +26,8 @@ class ReportController {
                 $offset = 0;
             }
 
-            $tanggalAwal = $_GET['tanggal_awal'] ?? $_GET['start_date'] ?? null;
-            $tanggalAkhir = $_GET['tanggal_akhir'] ?? $_GET['end_date'] ?? null;
+            $tanggalAwal = $_GET['tanggal_awal'] ?? $_GET['start_date'] ?? $_GET['awal'] ?? null;
+            $tanggalAkhir = $_GET['tanggal_akhir'] ?? $_GET['end_date'] ?? $_GET['akhir'] ?? null;
 
             $tanggalAwal = is_string($tanggalAwal) ? trim($tanggalAwal) : null;
             $tanggalAkhir = is_string($tanggalAkhir) ? trim($tanggalAkhir) : null;

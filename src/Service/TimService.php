@@ -17,6 +17,16 @@ class TimService extends BaseService {
     }
 
     public function update(int $id, array $data): bool {
+        if (!$this->dao->findById($id)) {
+            return false;
+        }
         return $this->dao->update($id, $data);
+    }
+
+    public function delete(int $id): bool {
+        if (!$this->dao->findById($id)) {
+            return false;
+        }
+        return $this->dao->delete($id);
     }
 }

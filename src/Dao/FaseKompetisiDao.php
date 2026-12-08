@@ -4,13 +4,53 @@ namespace App\Dao;
 class FaseKompetisiDao extends BaseDao {
     protected string $table = 'fase_kompetisi';
 
-    public function findAllDetailed(): array {
-        $sql = "SELECT fk.*, pt.nama_turnamen, cg.nama_game, cg.singkatan AS singkatan_game
-                FROM fase_kompetisi fk
-                JOIN pengaturan_turnamen pt ON fk.id_turnamen = pt.id
-                JOIN cabang_game cg ON pt.id_game = cg.id
-                ORDER BY fk.id_turnamen ASC, fk.urutan ASC, fk.id ASC";
-        return $this->db->query($sql)->fetchAll();
+    private const BASE_SELECT = "SELECT fk.id AS id_fase, fk.*,
+                                        pt.nama_turnamen, cg.nama_game, cg.singkatan AS singkatan_game
+                                 FROM fase_kompetisi fk
+                                 JOIN pengaturan_turnamen pt ON fk.id_turnamen = pt.id
+                                 JOIN cabang_game cg ON pt.id_game = cg.id";
+
+    public function findAllDetailed(
+        int $limit = 100,
+        int $offset = 0,
+        ?int $idTurnamen = null,
+        ?string $tipeFase = null,
+        ?string $status = null
+    ): array {
+        [$limit, $offset] = $this->normalizeLimitOffset($limit, $offset, 100);
+        $conditions = [];
+        $params = [
+            ':limit'  => $limit,
+            ':offset' => $offset,
+        ];
+
+        if ($idTurnamen !== null && $idTurnamen > 0) {
+            $conditions[] = 'fk.id_turnamen = :id_turnamen';
+            $params[':id_turnamen'] = $idTurnamen;
+        }
+        if ($tipeFase !== null && trim($tipeFase) !== '') {
+            $conditions[] = 'fk.tipe_fase = :tipe_fase';
+            $params[':tipe_fase'] = strtoupper(trim($tipeFase));
+        }
+        if ($status !== null && trim($status) !== '') {
+            $conditions[] = 'fk.status = :status';
+            $params[':status'] = strtoupper(trim($status));
+        }
+
+        $where = $conditions ? ('WHERE ' . implode(' AND ', $conditions)) : '';
+        $sql = self::BASE_SELECT . " {$where} ORDER BY fk.id_turnamen ASC, fk.urutan ASC, fk.id ASC LIMIT :limit OFFSET :offset";
+        $stmt = $this->db->prepare($sql);
+        $this->bindParams($stmt, $params);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function findById(int $id): ?array {
+        $sql = self::BASE_SELECT . " WHERE fk.id = :id LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
     }
 
     public function insert(array $data): int {
@@ -22,7 +62,7 @@ class FaseKompetisiDao extends BaseDao {
             ':nama_fase'   => $data['nama_fase'],
             ':tipe_fase'   => strtoupper($data['tipe_fase']),
             ':urutan'      => (int) ($data['urutan'] ?? 1),
-            ':status'      => strtoupper($data['status'] ?? 'BELUM_MULAI')
+            ':status'      => strtoupper($data['status'] ?? 'BELUM_MULAI'),
         ]);
         return (int) $this->db->lastInsertId();
     }
@@ -42,7 +82,7 @@ class FaseKompetisiDao extends BaseDao {
             ':nama_fase'   => $data['nama_fase'],
             ':tipe_fase'   => strtoupper($data['tipe_fase']),
             ':urutan'      => (int) ($data['urutan'] ?? 1),
-            ':status'      => strtoupper($data['status'] ?? 'BELUM_MULAI')
+            ':status'      => strtoupper($data['status'] ?? 'BELUM_MULAI'),
         ]);
     }
 }

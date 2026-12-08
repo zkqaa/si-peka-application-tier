@@ -45,7 +45,7 @@ class KasTransaksiDao extends BaseDao {
     }
 
     private function getBebanPersen(int $idMetode): float {
-        $stmt = $this->db->prepare("SELECT beban_persen FROM metode_pembayaran WHERE id = :id");
+        $stmt = $this->db->prepare("SELECT beban_persen FROM metode_pembayaran WHERE id = :id LIMIT 1");
         $stmt->execute([':id' => $idMetode]);
         $val = $stmt->fetchColumn();
         return $val !== false ? (float) $val : 0.0;
@@ -70,7 +70,7 @@ class KasTransaksiDao extends BaseDao {
             ':id_kategori_kas'      => (int) $data['id_kategori_kas'],
             ':id_metode_pembayaran' => $idMetode,
             ':id_validasi'          => isset($data['id_validasi']) && $data['id_validasi'] !== '' ? (int) $data['id_validasi'] : null,
-            ':id_user'              => (int) $data['id_user'],
+            ':id_user'              => (int) ($data['id_user'] ?? 1),
             ':keterangan'           => $data['keterangan'] ?? '',
             ':kas_masuk'            => $kasMasuk,
             ':kas_keluar'           => $kasKeluar,
