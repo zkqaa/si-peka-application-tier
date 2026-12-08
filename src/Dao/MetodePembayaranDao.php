@@ -20,7 +20,7 @@ class MetodePembayaranDao extends BaseDao {
         return $stmt->execute([
             ':id'           => $id,
             ':keterangan'   => $data['keterangan'],
-            ':beban_persen' => $data['beban_persen']
+            ':beban_persen' => $data['beban_persen'] ?? 0.00
         ]);
     }
 }
