@@ -3,7 +3,6 @@ namespace App\Service;
 
 use App\Dao\BaseDao;
 use WebSocket\Client;
-use Exception;
 
 abstract class BaseService {
     protected BaseDao $dao;
@@ -23,13 +22,13 @@ abstract class BaseService {
     protected function broadcastRealtime(string $event, array $payload): void {
         try {
             $wsUrl = $_ENV['WS_URL'] ?? 'ws://127.0.0.1:3000';
-            $client = new Client($wsUrl);
+            $client = new Client($wsUrl, ['timeout' => 1]);
             $client->text(json_encode([
                 'event' => $event,
                 'data'  => $payload
             ]));
             $client->close();
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             // Tetap lanjut jika server WebSocket belum dijalankan pada tahap draft
         }
     }

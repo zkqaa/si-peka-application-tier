@@ -12,6 +12,24 @@ abstract class BaseDao {
         $this->db = Database::getConnection();
     }
 
+    public function beginTransaction(): void {
+        if (!$this->db->inTransaction()) {
+            $this->db->beginTransaction();
+        }
+    }
+
+    public function commit(): void {
+        if ($this->db->inTransaction()) {
+            $this->db->commit();
+        }
+    }
+
+    public function rollBack(): void {
+        if ($this->db->inTransaction()) {
+            $this->db->rollBack();
+        }
+    }
+
     public function findAll(): array {
         $stmt = $this->db->query("SELECT * FROM {$this->table}");
         return $stmt->fetchAll();

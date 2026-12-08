@@ -8,8 +8,12 @@ class KasTransaksiService extends BaseService {
         $this->dao = new KasTransaksiDao();
     }
 
-    public function getAll(): array {
-        return $this->dao->findAllDetailed();
+    public function getAll(int $limit = 500, int $offset = 0): array {
+        return $this->dao->findAllDetailed($limit, $offset);
+    }
+
+    public function getDetailedById(int $id): ?array {
+        return $this->dao->findByIdDetailed($id);
     }
 
     public function create(array $data): int {
