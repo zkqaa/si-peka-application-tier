@@ -8,8 +8,13 @@ class KlasemenService extends BaseService {
         $this->dao = new KlasemenDao();
     }
 
-    public function getAll(): array {
-        return $this->dao->findAllDetailed();
+    public function getAll(
+        int $limit = 100,
+        int $offset = 0,
+        ?int $idFase = null,
+        ?int $idTurnamen = null
+    ): array {
+        return $this->dao->findAllDetailed($limit, $offset, $idFase, $idTurnamen);
     }
 
     public function create(array $data): int {
@@ -20,11 +25,16 @@ class KlasemenService extends BaseService {
     }
 
     public function update(int $id, array $data): bool {
-        if (!$this->dao->findById($id)) {
+        $existing = $this->dao->findById($id);
+        if (!$existing) {
             return false;
         }
-        $data = $this->computePoinIfMissing($data);
-        $ok = $this->dao->update($id, $data);
+        $merged = array_merge($existing, $data);
+        if (!array_key_exists('poin', $data) && array_key_exists('menang', $data)) {
+            unset($merged['poin']);
+        }
+        $merged = $this->computePoinIfMissing($merged);
+        $ok = $this->dao->update($id, $merged);
         if ($ok) {
             $this->broadcastRealtime('KLASEMEN_UPDATED', ['action' => 'UPDATE', 'id' => $id]);
         }

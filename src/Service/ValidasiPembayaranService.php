@@ -1,11 +1,15 @@
 <?php
 namespace App\Service;
 
+use App\Dao\KasTransaksiDao;
 use App\Dao\ValidasiPembayaranDao;
 
 class ValidasiPembayaranService extends BaseService {
+    private KasTransaksiDao $kasDao;
+
     public function __construct() {
         $this->dao = new ValidasiPembayaranDao();
+        $this->kasDao = new KasTransaksiDao();
     }
 
     public function getAll(): array {
@@ -14,10 +18,18 @@ class ValidasiPembayaranService extends BaseService {
 
     public function create(array $data): int {
         $id = $this->dao->insert($data);
-        if (($data['status_validasi'] ?? '') === 'TERVALIDASI') {
-            $this->dao->setTimStatusBayar((int) $data['id_tim'], 'LUNAS');
+        $status = strtoupper($data['status_validasi'] ?? 'PENDING');
+        if ($status === 'TERVALIDASI') {
+            $this->dao->setTimStatusBayar((int) $data['id_tim'], 'LUNAS', 1);
+            $this->recordKasIfNeeded(
+                $id,
+                (int) $data['id_tim'],
+                (int) $data['id_metode_pembayaran'],
+                (float) $data['nominal'],
+                (int) ($data['id_user_validator'] ?? 1)
+            );
         }
-        $this->broadcastRealtime('VALIDASI_UPDATED', ['id' => $id]);
+        $this->broadcastRealtime('VALIDASI_UPDATED', ['id' => $id, 'status' => $status]);
         return $id;
     }
 
@@ -27,11 +39,44 @@ class ValidasiPembayaranService extends BaseService {
             return false;
         }
         $status = strtoupper($status);
+        if ($status === 'MENUNGGU') {
+            $status = 'PENDING';
+        }
         $ok = $this->dao->updateStatusValidasi($id, $status, $idValidator);
         if ($ok && $status === 'TERVALIDASI') {
-            $this->dao->setTimStatusBayar((int) $row['id_tim'], 'LUNAS');
+            $this->dao->setTimStatusBayar((int) $row['id_tim'], 'LUNAS', 1);
+            $this->recordKasIfNeeded(
+                $id,
+                (int) $row['id_tim'],
+                (int) $row['id_metode_pembayaran'],
+                (float) $row['nominal'],
+                $idValidator
+            );
+        } elseif ($ok && $status === 'DITOLAK') {
+            $this->dao->setTimStatusBayar((int) $row['id_tim'], 'BELUM_LUNAS', 0);
         }
         $this->broadcastRealtime('VALIDASI_UPDATED', ['id' => $id, 'status' => $status]);
         return $ok;
+    }
+
+    private function recordKasIfNeeded(int $idValidasi, int $idTim, int $idMetode, float $nominal, int $idUser): void {
+        if ($this->dao->existsKasForValidasi($idValidasi)) {
+            return;
+        }
+        $tanggal = date('Y-m-d');
+        $noTrx = 'KAS-IN-' . date('Ymd') . '-' . str_pad((string) random_int(100, 999), 3, '0', STR_PAD_LEFT);
+        $this->kasDao->insert([
+            'no_transaksi'         => $noTrx,
+            'tanggal'              => $tanggal,
+            'waktu'                => date('H:i:s'),
+            'id_kategori_kas'      => $this->dao->findKategoriRegistrasiId(),
+            'id_metode_pembayaran' => $idMetode,
+            'id_validasi'          => $idValidasi,
+            'id_user'              => $idUser > 0 ? $idUser : 1,
+            'keterangan'           => 'Registrasi Tim ' . $this->dao->findTimLabel($idTim),
+            'kas_masuk'            => $nominal,
+            'kas_keluar'           => 0
+        ]);
+        $this->broadcastRealtime('KAS_UPDATED', ['action' => 'CREATE', 'id_validasi' => $idValidasi]);
     }
 }

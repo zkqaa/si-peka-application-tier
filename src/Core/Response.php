@@ -12,4 +12,18 @@ class Response {
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         exit;
     }
+
+    public static function databaseError(\PDOException $e, string $contextMessage = 'Kesalahan database'): void {
+        $driverCode = (int) ($e->errorInfo[1] ?? 0);
+        if ($driverCode === 1062) {
+            self::json(false, "{$contextMessage}: data duplikat sudah ada", null, 409);
+        }
+        if ($driverCode === 1451) {
+            self::json(false, "{$contextMessage}: data masih direferensikan oleh data lain", null, 409);
+        }
+        if ($driverCode === 1452) {
+            self::json(false, "{$contextMessage}: referensi ID terkait tidak ditemukan", null, 400);
+        }
+        self::json(false, "{$contextMessage}: " . $e->getMessage(), null, 500);
+    }
 }

@@ -13,7 +13,8 @@ class Router {
     }
 
     public function dispatch(string $method, string $uri): void {
-        $path = parse_url($uri, PHP_URL_PATH);
+        $rawPath = (string) parse_url($uri, PHP_URL_PATH);
+        $path = rtrim($rawPath, '/') ?: '/';
         $method = strtoupper($method);
 
         foreach ($this->routes as $route) {

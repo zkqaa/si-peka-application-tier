@@ -20,8 +20,8 @@ class KasTransaksiController {
     public function store(): void {
         Auth::requireKasAccess();
         $data = json_decode(file_get_contents('php://input'), true) ?? [];
-        if (empty($data['no_transaksi']) || empty($data['tanggal']) || empty($data['id_kategori_kas'])) {
-            Response::json(false, 'Nomor transaksi, tanggal, dan kategori kas wajib diisi', null, 400);
+        if (empty($data['no_transaksi']) || empty($data['tanggal']) || empty($data['id_kategori_kas']) || empty($data['id_metode_pembayaran'])) {
+            Response::json(false, 'Nomor transaksi, tanggal, kategori kas, dan metode pembayaran wajib diisi', null, 400);
         }
         $id = $this->service->create($data);
         Response::json(true, 'Transaksi kas berhasil dicatat', ['id' => $id], 201);

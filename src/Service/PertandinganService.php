@@ -8,8 +8,15 @@ class PertandinganService extends BaseService {
         $this->dao = new PertandinganDao();
     }
 
-    public function getAll(): array {
-        return $this->dao->findAllDetailed();
+    public function getAll(
+        int $limit = 50,
+        int $offset = 0,
+        ?int $idFase = null,
+        ?int $idTurnamen = null,
+        ?string $status = null,
+        ?string $keyword = null
+    ): array {
+        return $this->dao->findAllDetailed($limit, $offset, $idFase, $idTurnamen, $status, $keyword);
     }
 
     public function create(array $data): int {
@@ -20,16 +27,21 @@ class PertandinganService extends BaseService {
     }
 
     public function update(int $id, array $data): bool {
-        if (!$this->dao->findById($id)) {
+        $existing = $this->dao->findById($id);
+        if (!$existing) {
             return false;
         }
-        $data = $this->resolvePemenang($data);
-        $ok = $this->dao->update($id, $data);
+        $merged = array_merge($existing, $data);
+        if (!array_key_exists('id_pemenang', $data)) {
+            unset($merged['id_pemenang']);
+        }
+        $merged = $this->resolvePemenang($merged);
+        $ok = $this->dao->update($id, $merged);
         if ($ok) {
             $this->broadcastRealtime('PERTANDINGAN_UPDATED', [
                 'action'       => 'UPDATE',
                 'id'           => $id,
-                'status_match' => strtoupper($data['status_match'] ?? 'TERJADWAL')
+                'status_match' => strtoupper($merged['status_match'] ?? 'TERJADWAL')
             ]);
         }
         return $ok;

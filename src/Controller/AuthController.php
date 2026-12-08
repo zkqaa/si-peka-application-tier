@@ -1,6 +1,7 @@
 <?php
 namespace App\Controller;
 
+use App\Core\Auth;
 use App\Core\Database;
 use App\Core\Response;
 
@@ -15,10 +16,12 @@ class AuthController {
         }
 
         $db = Database::getConnection();
-        $sql = "SELECT u.id, u.username, u.password, u.nama, u.active, r.nama_role, r.akses_kas 
-                FROM user u 
-                JOIN role r ON u.id_role = r.id 
-                WHERE u.username = :username LIMIT 1";
+        $sql = "SELECT u.id, u.id_role, u.username, u.password, u.nama, u.email, u.active,
+                       r.nama_role, r.akses_kas
+                FROM user u
+                JOIN role r ON u.id_role = r.id
+                WHERE u.username = :username
+                LIMIT 1";
         $stmt = $db->prepare($sql);
         $stmt->execute([':username' => $username]);
         $user = $stmt->fetch();
@@ -32,7 +35,13 @@ class AuthController {
         }
 
         unset($user['password']);
-        $user['akses_kas'] = (bool) $user['akses_kas'];
+        $user['id']           = (int) $user['id'];
+        $user['id_user']      = $user['id'];
+        $user['id_role']      = (int) $user['id_role'];
+        $user['nama_lengkap'] = $user['nama'];
+        $user['active']       = (bool) $user['active'];
+        $user['akses_kas']    = (bool) $user['akses_kas'];
+        $user['token']        = Auth::issueToken($user);
 
         Response::json(true, 'Login berhasil', $user);
     }
