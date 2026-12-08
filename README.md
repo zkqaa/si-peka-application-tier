@@ -1,28 +1,33 @@
-# SI-PEKA Application Tier (PHP REST API)
+# si-peka-application-tier
 
-Backend REST API berbasis **PHP 8.1+** dengan arsitektur **Service & Data Access Object (DAO)** untuk aplikasi desktop **SI-PEKA (Sistem Pengelolaan Kompetisi Esports dan Kas)** — Tugas Besar Pemrograman Berorientasi Objek (PBO) 2026, Politeknik Negeri Indramayu.
+Penerapan **3-Tier Architecture** dan **Layered Architecture Pattern** pada aplikasi desktop **SI-PEKA (Sistem Pengelolaan Kompetisi Esports dan Kas)** berbasis Java Swing (MigLayout & FlatLaf) dengan `SwingWorker`, terhubung ke REST API PHP, WebSocket Server *real-time*, dan MySQL.
 
----
+## 3-Tier Architecture Pattern
 
-## 📂 Struktur Folder Proyek
+1. **Client-Tier (Java Swing)** https://github.com/zkqaa/si-peka-client-tier
+   * **Presentation Layer** (MVC Pattern)
+     * `model`
+     * `view`
+     * `controller`
+     * `service`
+     * `api` (HTTP REST Client & WebSocket Client)
+     * `worker` (background thread)
+     * `util`
 
-```text
-si-peka-application-tier/
-├── public/
-│   └── index.php          # Entry point & daftar routing REST API
-├── src/
-│   ├── Core/
-│   │   ├── Auth.php       # Validasi hak akses khusus modul Kas (akses_kas = TRUE)
-│   │   ├── Database.php   # Koneksi Singleton PDO MySQL dari .env
-│   │   ├── Response.php   # Standar format output JSON seragam
-│   │   └── Router.php     # Pemetaan URL & HTTP Method (GET, POST, PUT, DELETE)
-│   ├── Dao/
-│   │   └── BaseDao.php    # Kelas induk query database (CRUD dasar)
-│   ├── Service/
-│   │   └── BaseService.php# Kelas induk logika bisnis & trigger WebSocket
-│   └── Controller/
-│       └── AuthController.php # Penanganan request HTTP & validasi input
-├── .env.example           # Template konfigurasi database & WebSocket
-├── .gitignore             # Mengabaikan folder vendor/ dan file .env lokal
-├── composer.json          # Daftar library & konfigurasi PSR-4 Autoload (App\ -> src/)
-└── composer.lock          # Pengunci versi library Composer
+2. **Application-Tier (PHP REST API)** https://github.com/zkqaa/si-peka-application-tier
+   * **Business Logic Layer**
+     * `public` (entry point & routing)
+     * `Controller`
+     * `Service`
+     * `Core` (database connection, response helper & core utilities)
+   * **Data Access Layer**
+     * `Dao`
+   * **Realtime Service (WebSocket Server)** https://github.com/zkqaa/si-peka-realtime-server
+
+3. **Data-Tier (DBMS MySQL)** https://github.com/zkqaa/si-peka-data-tier
+   * **Data Source Layer**
+     * Database Engine (`db_sipeka`)
+     * `sql`
+       * `01_schema.sql` (DDL struktur tabel & relasi)
+       * `02_seed_sample.sql` (data awal / sample)
+       * `db_sipeka_500k.sql` (bulk data 500.000 baris untuk pengujian performa)
