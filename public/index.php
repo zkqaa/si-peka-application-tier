@@ -29,6 +29,10 @@ use App\Controller\UserController;
 use App\Controller\CabangGameController;
 use App\Controller\TimController;
 use App\Controller\PemainController;
+use App\Controller\PengaturanTurnamenController;
+use App\Controller\FaseKompetisiController;
+use App\Controller\PertandinganController;
+use App\Controller\KlasemenController;
 use App\Controller\MetodePembayaranController;
 use App\Controller\KategoriKasController;
 use App\Controller\ValidasiPembayaranController;
@@ -91,6 +95,35 @@ $router->add('GET',    '/api/pemain',      [$pemain, 'index']);
 $router->add('POST',   '/api/pemain',      [$pemain, 'store']);
 $router->add('PUT',    '/api/pemain/{id}', [$pemain, 'update']);
 $router->add('DELETE', '/api/pemain/{id}', [$pemain, 'destroy']);
+
+// Modul Kompetisi & Pengaturan (PIC: Alexander)
+$pengaturan = new PengaturanTurnamenController();
+$router->add('GET',    '/api/pengaturan',      [$pengaturan, 'index']);
+$router->add('GET',    '/api/pengaturan/{id}', [$pengaturan, 'show']);
+$router->add('POST',   '/api/pengaturan',      [$pengaturan, 'store']);
+$router->add('PUT',    '/api/pengaturan/{id}', [$pengaturan, 'update']);
+$router->add('DELETE', '/api/pengaturan/{id}', [$pengaturan, 'destroy']);
+
+$fase = new FaseKompetisiController();
+$router->add('GET',    '/api/fase',      [$fase, 'index']);
+$router->add('GET',    '/api/fase/{id}', [$fase, 'show']);
+$router->add('POST',   '/api/fase',      [$fase, 'store']);
+$router->add('PUT',    '/api/fase/{id}', [$fase, 'update']);
+$router->add('DELETE', '/api/fase/{id}', [$fase, 'destroy']);
+
+$pertandingan = new PertandinganController();
+$router->add('GET',    '/api/pertandingan',      [$pertandingan, 'index']);
+$router->add('GET',    '/api/pertandingan/{id}', [$pertandingan, 'show']);
+$router->add('POST',   '/api/pertandingan',      [$pertandingan, 'store']);
+$router->add('PUT',    '/api/pertandingan/{id}', [$pertandingan, 'update']);
+$router->add('DELETE', '/api/pertandingan/{id}', [$pertandingan, 'destroy']);
+
+$klasemen = new KlasemenController();
+$router->add('GET',    '/api/klasemen',      [$klasemen, 'index']);
+$router->add('GET',    '/api/klasemen/{id}', [$klasemen, 'show']);
+$router->add('POST',   '/api/klasemen',      [$klasemen, 'store']);
+$router->add('PUT',    '/api/klasemen/{id}', [$klasemen, 'update']);
+$router->add('DELETE', '/api/klasemen/{id}', [$klasemen, 'destroy']);
 
 // Modul Transaksi & Kas (PIC: Azka)
 $metode = new MetodePembayaranController();
